@@ -1,0 +1,117 @@
+(ns validate
+  "Prototype sync-time validation (scenarios S2/S6/S7).
+
+  Reads spools.edn plus the spools.local.edn overlay. An override
+  replaces an entry's coordinate but inherits its roots/requires/floors;
+  it must carry :claims — the release marker whose contract the local
+  tree promises to honor — or sync refuses. All arithmetic is offline
+  over the two files; nothing is selected or fetched."
+  (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]
+            [clojure.pprint :as pprint]))
+
+(defn marker-ordinal
+  "Return the integer ordinal of a release marker like \"v3\".
+
+  Anything else fails loudly: ordering claims must be unambiguous."
+  [marker]
+  (or (some->> marker (re-matches #"v(\d+)") second parse-long)
+      (throw (ex-info "unparseable release marker" {:marker marker}))))
+
+(defn effective-spools
+  "Merge the local overlay onto the base allowlist.
+
+  An overriding entry replaces the coordinate keys wholesale but
+  inherits :roots, :requires, and :skein/min from the base entry, and is
+  stamped with its source layer for provenance."
+  [base local]
+  (reduce-kv
+   (fn [acc lib override]
+     (let [inherited (select-keys (get acc lib) [:roots :requires :skein/min])]
+       (assoc acc lib (assoc (merge inherited override) :source :spools.local.edn))))
+   base
+   (or local {})))
+
+(defn entry-marker
+  "Return the release marker an entry stands on: its tag, or its claim."
+  [{:keys [git/tag claims]}]
+  (or claims tag))
+
+(defn override-findings
+  "Return failure maps for local overrides that claim no base marker."
+  [spools]
+  (for [[lib entry] spools
+        :when (and (:local/root entry) (nil? (:claims entry)))]
+    {:error :override-without-claim :spool lib
+     :local/root (:local/root entry)
+     :fix "add :claims \"vN\" — the release whose contract this tree honors"}))
+
+(defn root-index
+  "Return {root-lib {:family lib :marker marker}} over every entry."
+  [spools]
+  (into {}
+        (for [[family entry] spools
+              [root _path] (:roots entry)]
+          [root {:family family :marker (entry-marker entry)}])))
+
+(defn requirement-findings
+  "Return a seq of failure maps for every unsatisfiable requirement."
+  [spools]
+  (let [index (root-index spools)]
+    (for [[requirer {:keys [requires]}] spools
+          [root min-marker] requires
+          :let [{:keys [family marker]} (get index root)]
+          :when (or (nil? family)
+                    (< (marker-ordinal marker) (marker-ordinal min-marker)))]
+      (if family
+        {:error :pin-below-minimum :requirer requirer :requires root
+         :minimum min-marker :family family :pinned marker}
+        {:error :required-root-not-approved :requirer requirer :requires root
+         :minimum min-marker}))))
+
+(defn skein-findings
+  "Return failure maps for entries whose :skein/min exceeds `running`."
+  [spools running]
+  (for [[lib {:keys [skein/min]}] spools
+        :when (and min (< (marker-ordinal running) (marker-ordinal min)))]
+    {:error :skein-below-minimum :spool lib :skein/min min :running running}))
+
+(defn suggestions
+  "Return {family max-of-minimums} for every family pinned too low."
+  [findings]
+  (reduce (fn [acc {:keys [family minimum]}]
+            (if family
+              (update acc family
+                      (fn [current]
+                        (if (and current (>= (marker-ordinal current)
+                                             (marker-ordinal minimum)))
+                          current
+                          minimum)))
+              acc))
+          {}
+          findings))
+
+(let [running (or (first *command-line-args*)
+                  (throw (ex-info "running skein marker required" {})))
+      base (:spools (edn/read-string (slurp ".skein/spools.edn")))
+      local-file (io/file ".skein/spools.local.edn")
+      local (when (.exists local-file)
+              (:spools (edn/read-string (slurp local-file))))
+      spools (effective-spools base local)
+      ;; staged: shape findings gate the marker arithmetic — an entry
+      ;; already refused for having no marker must not also crash or
+      ;; double-report inside the arithmetic pass.
+      findings (seq (or (seq (override-findings spools))
+                        (concat (skein-findings spools running)
+                                (requirement-findings spools))))]
+  (when local
+    (println "overlay active:"
+             (vec (for [[lib e] spools :when (= :spools.local.edn (:source e))]
+                    [lib (:local/root e) (entry-marker e)]))))
+  (if findings
+    (do (println "SYNC REFUSED\n")
+        (doseq [f findings] (pprint/pprint f))
+        (println "\nsuggested pins (max of declared minimums):")
+        (pprint/pprint (suggestions findings))
+        (System/exit 1))
+    (println "sync ok: every declared requirement satisfied")))

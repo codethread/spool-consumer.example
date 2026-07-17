@@ -1,0 +1,30 @@
+;; Imagined consumer shape: one entry per release unit (repo@sha).
+;; :git/sha is the consent boundary; :git/tag the ordered release marker,
+;; verified against the peeled commit sha by the helper at write time.
+;; :requires is materialized here (visible, editable) by the helper from
+;; each spool's advisory manifest — core validates THIS file only.
+{:spools
+ {ct.spools/notebook-spool
+  {:git/url "https://github.com/codethread/notebook.spool.git"
+   :git/tag "v4"
+   :git/sha "51d74145a298ea08d6046372fc5f59692a893bf3"
+   :skein/min "v1"
+   :roots   {ct.spools/notebook  "notebook"
+             ct.spools/review    "review"
+             ct.spools/notebook2 "notebook2"}}
+
+  avh.spools/standup-spool
+  {:git/url "https://github.com/codethread/standup.spool.git"
+   :git/tag "v1"
+   :git/sha "2ab2ddb50e986404bdaa7fc83e41cb891008156f"
+   :skein/min "v1"
+   :roots   {avh.spools/standup "."}
+   :requires {ct.spools/notebook "v1"}}
+
+  mira.spools/tidy-spool
+  {:git/url "https://github.com/codethread/tidy.spool.git"
+   :git/tag "v2"
+   :git/sha "68d4d7a005e656882b534e052d5a6c93810ca140"
+   :skein/min "v2"
+   :roots   {mira.spools/tidy "."}
+   :requires {ct.spools/review "v2"}}}}

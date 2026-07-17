@@ -1,0 +1,5 @@
+;; Dev override: hacking on notebook.spool locally.
+{:spools
+ {ct.spools/notebook-spool
+  {:local/root "../notebook.spool"
+   :claims "v4"}}}
