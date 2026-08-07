@@ -25,12 +25,21 @@
   inherits :roots, :requires, and :millstrand/min from the base entry, and is
   stamped with its source layer for provenance."
   [base local]
-  (reduce-kv
-   (fn [acc lib override]
-     (let [inherited (select-keys (get acc lib) [:roots :requires :millstrand/min])]
-       (assoc acc lib (assoc (merge inherited override) :source :spools.local.edn))))
-   base
-   (or local {})))
+  (let [local (or local {})
+        allowed (vec (sort-by str (keys base)))
+        unknown (vec (sort-by str (remove (set (keys base)) (keys local))))]
+    (when (seq unknown)
+      (throw
+       (ex-info
+        (str "local overlay contains unknown spool families " (pr-str unknown)
+             "; allowed keys " (pr-str allowed))
+        {:unknown unknown :allowed allowed})))
+    (reduce-kv
+     (fn [acc lib override]
+       (let [inherited (select-keys (get acc lib) [:roots :requires :millstrand/min])]
+         (assoc acc lib (assoc (merge inherited override) :source :spools.local.edn))))
+     base
+     local)))
 
 (defn entry-marker
   "Return the release marker an entry stands on: its tag, or its claim."

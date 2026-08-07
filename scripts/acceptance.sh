@@ -146,13 +146,6 @@ export GITLIBS="$gitlibs_root"
 export MILLSTRAND_SOURCE="$core_root"
 export MILLSTRAND_ERROR_FORMAT=plain
 
-if [[ -z "$mill_bin" && -x "$core_root/bin/mill" ]]; then
-  mill_bin="$core_root/bin/mill"
-fi
-if [[ -z "$mill_bin" ]]; then
-  mill_bin=$(command -v mill || true)
-fi
-
 echo "acceptance: validating remote release refs"
 while IFS=$'\t' read -r key repository tag sha; do
   [[ -n "$key" ]] || continue
@@ -180,12 +173,22 @@ git -C "$core_root" cat-file -e "$core_sha^{commit}" \
   || die "core index SHA is not a commit in the published repository"
 git -C "$core_root" merge-base --is-ancestor "$core_sha" FETCH_HEAD \
   || die "core SHA is not an ancestor of canonical main"
-[[ -x "$mill_bin" ]] || die "missing Millstrand mill executable: $mill_bin"
-if [[ -z "$strand_bin" && -x "$core_root/bin/strand" ]]; then
-  strand_bin="$core_root/bin/strand"
+git -C "$core_root" checkout --quiet --detach "$core_sha" \
+  || die "could not check out the indexed core SHA $core_sha"
+[[ "$(git -C "$core_root" rev-parse HEAD)" == "$core_sha" ]] \
+  || die "core checkout does not match indexed SHA $core_sha"
+if [[ -z "$mill_bin" || -z "$strand_bin" ]]; then
+  need make
+  need go
+  build_output=$(cd "$core_root" && make build 2>&1) \
+    || die "could not build Millstrand binaries from indexed core SHA $core_sha: $build_output"
 fi
+if [[ -z "$mill_bin" ]]; then
+  mill_bin="$core_root/bin/mill"
+fi
+[[ -x "$mill_bin" ]] || die "missing Millstrand mill executable: $mill_bin"
 if [[ -z "$strand_bin" ]]; then
-  strand_bin="$(dirname "$mill_bin")/strand"
+  strand_bin="$core_root/bin/strand"
 fi
 [[ -x "$strand_bin" ]] || die "missing Millstrand strand executable: $strand_bin"
 
