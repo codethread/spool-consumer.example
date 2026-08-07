@@ -119,7 +119,6 @@ tmp_root=$(mktemp -d "/tmp/msa.XXXXXX")
 state_root="$tmp_root/state"
 config_root="$tmp_root/config"
 cache_root="$tmp_root/cache"
-home_root="$tmp_root/home"
 gitlibs_root="$tmp_root/.gitlibs"
 world_root="$tmp_root/world"
 consumer_root="$tmp_root/consumer"
@@ -140,7 +139,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-export HOME="$home_root"
 export XDG_CONFIG_HOME="$config_root"
 export XDG_CACHE_HOME="$cache_root"
 export XDG_STATE_HOME="$state_root"
