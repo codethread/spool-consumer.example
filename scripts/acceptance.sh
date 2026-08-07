@@ -204,34 +204,6 @@ grep -F "/.gitlibs/libs/io.millstrand/millstrand/$core_sha/" <<<"$classpath" >/d
 grep -F ':local/root' "$consumer_root/deps.edn" >/dev/null \
   && die "published core dependency contains :local/root"
 
-python3 - "$release_index" "$tmp_root/render-spools.py" <<'PY'
-import json, sys
-document = json.load(open(sys.argv[1], encoding="utf-8"))
-r = document["releases"]
-families = [
-    ("hqtjg", "codethread/kanban.spool", {"codethread/kanban": "."}, {}),
-    ("7qeqm", "codethread/agent-harness.spool", {"ct.spools/agent-run": "agent-run", "ct.spools/delegation": "delegation", "ct.spools/bench": "bench"}, {}),
-    ("c64re", "codethread/devflow.spool", {"codethread/devflow": ".", "codethread/devflow-kanban-adapter": "kanban-adapter"}, {}),
-    ("r5hsa", "codethread/dresser.spool", {"ct.spools/dresser": "."}, {}),
-    ("6ohul", "codethread/notebook.spool", {"ct.spools/notebook": "notebook", "ct.spools/notebook2": "notebook2", "ct.spools/review": "review"}, {}),
-    ("yhtv9", "codethread/standup.spool", {"avh.spools/standup": "."}, {"ct.spools/notebook": "v6"}),
-    ("4ea4v", "codethread/tidy.spool", {"mira.spools/tidy": "."}, {"ct.spools/review": "v6"}),
-]
-def q(value):
-    return json.dumps(value)
-def clj_map(values):
-    return "{" + " ".join(f"{k} {q(v)}" for k, v in values.items()) + "}"
-lines = ["{:spools", " {millstrand.spools/batteries {:millstrand/source-root \"spools/batteries\"}", "  millstrand.spools/guild {:millstrand/source-root \"spools/guild\"}", "  millstrand.spools/workflow {:millstrand/source-root \"spools/workflow\"}"]
-for key, family, roots, requires in families:
-    release = r[key]
-    fields = [f':git/url "https://github.com/{release["repository"]}.git"', f':git/tag "{release["tag"]}"', f':git/sha "{release["peeled-sha"]}"', ':millstrand/min "v1"', f':roots {clj_map(roots)}']
-    if requires:
-        fields.append(f':requires {clj_map(requires)}')
-    lines.append(f"  {family} {{{' '.join(fields)}}}")
-lines.append("}}")
-open(sys.argv[2], "w", encoding="utf-8").write("\n".join(lines) + "\n")
-PY
-
 start_mill() {
   "$mill_bin" start >"$tmp_root/mill.log" 2>&1 &
   mill_pid=$!
