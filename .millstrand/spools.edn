@@ -1,0 +1,63 @@
+{:spools
+ {millstrand.spools/batteries
+  {:millstrand/source-root "spools/batteries"}
+  millstrand.spools/guild
+  {:millstrand/source-root "spools/guild"}
+  millstrand.spools/workflow
+  {:millstrand/source-root "spools/workflow"}
+
+  codethread/kanban.spool
+  {:git/url "https://github.com/codethread/kanban.spool.git"
+   :git/tag "v24"
+   :git/sha "87f61bc2750e7026f3650235907db25f19b1536e"
+   :millstrand/min "v1"
+   :roots {codethread/kanban "."}}
+
+  codethread/agent-harness.spool
+  {:git/url "https://github.com/codethread/agent-harness.spool.git"
+   :git/tag "v26"
+   :git/sha "82f8df466e6caea74a93d994604d94ab6bf78b72"
+   :millstrand/min "v1"
+   :roots {ct.spools/agent-run "agent-run"
+           ct.spools/delegation "delegation"
+           ct.spools/bench "bench"}}
+
+  codethread/devflow.spool
+  {:git/url "https://github.com/codethread/devflow.spool.git"
+   :git/tag "v21"
+   :git/sha "7cb75a66e6bf46b6685496cd95ee6e54eb6ca933"
+   :millstrand/min "v1"
+   :roots {codethread/devflow "."
+           codethread/devflow-kanban-adapter "kanban-adapter"}}
+
+  codethread/dresser.spool
+  {:git/url "https://github.com/codethread/dresser.spool.git"
+   :git/tag "v4"
+   :git/sha "673a688b304bd829fa9027b6e9b390e9e89102b2"
+   :millstrand/min "v1"
+   :roots {ct.spools/dresser "."}}
+
+  codethread/notebook.spool
+  {:git/url "https://github.com/codethread/notebook.spool.git"
+   :git/tag "v6"
+   :git/sha "ec65ef76b35aa411dbcdd6c9bf4056d878400abc"
+   :millstrand/min "v1"
+   :roots {ct.spools/notebook "notebook"
+           ct.spools/notebook2 "notebook2"
+           ct.spools/review "review"}}
+
+  codethread/standup.spool
+  {:git/url "https://github.com/codethread/standup.spool.git"
+   :git/tag "v3"
+   :git/sha "d5a2ce448cc434f9f4368a95fb5d576be9703c2e"
+   :millstrand/min "v1"
+   :roots {avh.spools/standup "."}
+   :requires {ct.spools/notebook "v6"}}
+
+  codethread/tidy.spool
+  {:git/url "https://github.com/codethread/tidy.spool.git"
+   :git/tag "v4"
+   :git/sha "8e366069225dc6ce9b225cf932de42e5400f2bc6"
+   :millstrand/min "v1"
+   :roots {mira.spools/tidy "."}
+   :requires {ct.spools/review "v6"}}}}

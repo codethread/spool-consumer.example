@@ -1,5 +1,5 @@
 (ns validate
-  "Prototype sync-time validation (scenarios S2/S6/S7).
+  "Prototype Millstrand sync-time validation (scenarios S2/S6/S7).
 
   Reads spools.edn plus the spools.local.edn overlay. An override
   replaces an entry's coordinate but inherits its roots/requires/floors;
@@ -22,15 +22,24 @@
   "Merge the local overlay onto the base allowlist.
 
   An overriding entry replaces the coordinate keys wholesale but
-  inherits :roots, :requires, and :skein/min from the base entry, and is
+  inherits :roots, :requires, and :millstrand/min from the base entry, and is
   stamped with its source layer for provenance."
   [base local]
-  (reduce-kv
-   (fn [acc lib override]
-     (let [inherited (select-keys (get acc lib) [:roots :requires :skein/min])]
-       (assoc acc lib (assoc (merge inherited override) :source :spools.local.edn))))
-   base
-   (or local {})))
+  (let [local (or local {})
+        allowed (vec (sort-by str (keys base)))
+        unknown (vec (sort-by str (remove (set (keys base)) (keys local))))]
+    (when (seq unknown)
+      (throw
+       (ex-info
+        (str "local overlay contains unknown spool families " (pr-str unknown)
+             "; allowed keys " (pr-str allowed))
+        {:unknown unknown :allowed allowed})))
+    (reduce-kv
+     (fn [acc lib override]
+       (let [inherited (select-keys (get acc lib) [:roots :requires :millstrand/min])]
+         (assoc acc lib (assoc (merge inherited override) :source :spools.local.edn))))
+     base
+     local)))
 
 (defn entry-marker
   "Return the release marker an entry stands on: its tag, or its claim."
@@ -69,12 +78,12 @@
         {:error :required-root-not-approved :requirer requirer :requires root
          :minimum min-marker}))))
 
-(defn skein-findings
-  "Return failure maps for entries whose :skein/min exceeds `running`."
+(defn millstrand-findings
+  "Return failure maps for entries whose :millstrand/min exceeds `running`."
   [spools running]
-  (for [[lib {:keys [skein/min]}] spools
+  (for [[lib {:keys [millstrand/min]}] spools
         :when (and min (< (marker-ordinal running) (marker-ordinal min)))]
-    {:error :skein-below-minimum :spool lib :skein/min min :running running}))
+    {:error :millstrand-below-minimum :spool lib :millstrand/min min :running running}))
 
 (defn suggestions
   "Return {family max-of-minimums} for every family pinned too low."
@@ -92,9 +101,9 @@
           findings))
 
 (let [running (or (first *command-line-args*)
-                  (throw (ex-info "running skein marker required" {})))
-      base (:spools (edn/read-string (slurp ".skein/spools.edn")))
-      local-file (io/file ".skein/spools.local.edn")
+                  (throw (ex-info "running Millstrand marker required" {})))
+      base (:spools (edn/read-string (slurp ".millstrand/spools.edn")))
+      local-file (io/file ".millstrand/spools.local.edn")
       local (when (.exists local-file)
               (:spools (edn/read-string (slurp local-file))))
       spools (effective-spools base local)
@@ -102,7 +111,7 @@
       ;; already refused for having no marker must not also crash or
       ;; double-report inside the arithmetic pass.
       findings (seq (or (seq (override-findings spools))
-                        (concat (skein-findings spools running)
+                        (concat (millstrand-findings spools running)
                                 (requirement-findings spools))))]
   (when local
     (println "overlay active:"
