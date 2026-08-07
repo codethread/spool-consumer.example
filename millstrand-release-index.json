@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "releases": {
+    "bxwq0": {
+      "card": "MSR-04",
+      "coordinate": "io.millstrand/millstrand",
+      "land-run": "land-bxwq0-sha-20260806",
+      "landed-main-commit": "5790c459e9bb692b5e975f9715df7d5b403feff2",
+      "ref-kind": "sha",
+      "repository": "codethread/millstrand",
+      "sha": "5790c459e9bb692b5e975f9715df7d5b403feff2",
+      "verification": [
+        "make build",
+        "scripts/verify-published-core.sh --mode candidate --source-root \"$PWD\" --coordinate io.millstrand/millstrand --repository https://github.com/codethread/millstrand.git",
+        "PATH=\"$PWD/bin:$PATH\" scripts/verify-published-core.sh --mode published --coordinate io.millstrand/millstrand --repository https://github.com/codethread/millstrand.git --sha 5790c459e9bb692b5e975f9715df7d5b403feff2",
+        "git ls-remote --tags origin refs/tags/v1 (no output)"
+      ]
+    },
+    "hqtjg": {
+      "card": "MSR-05",
+      "coordinate": "codethread/kanban",
+      "land-run": "land-hqtjg-20260806-1709",
+      "landed-main-commit": "87f61bc2750e7026f3650235907db25f19b1536e",
+      "peeled-sha": "87f61bc2750e7026f3650235907db25f19b1536e",
+      "repository": "codethread/kanban.spool",
+      "tag": "v24",
+      "verification": [
+        "clojure -M:test",
+        "make fmt-check",
+        "make lint",
+        "make docs-check",
+        "make kanban-dash-check",
+        "make identity-check",
+        "go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 ./.github/workflows/quality.yml ./.github/workflows/pages.yml",
+        "MILL_BIN=/Users/ct/dev/projects/skein-src/bin/mill bin/verify-release --mode pre-tag --source-root \"$PWD\" --core-release target/release/msr04-release.json",
+        "MILL_BIN=/Users/ct/dev/projects/skein-src/bin/mill bin/verify-release --mode published --repository https://github.com/codethread/kanban.spool.git --tag v24 --sha 87f61bc2750e7026f3650235907db25f19b1536e --core-release target/release/msr04-release.json",
+        "git ls-remote --tags origin refs/tags/v24 refs/tags/v24^{}"
+      ]
+    },
+    "7qeqm": {
+      "card": "MSR-06",
+      "coordinate": "ct.spools/agent-run",
+      "land-run": "land-7qeqm-20260806",
+      "landed-main-commit": "82f8df466e6caea74a93d994604d94ab6bf78b72",
+      "peeled-sha": "82f8df466e6caea74a93d994604d94ab6bf78b72",
+      "repository": "codethread/agent-harness.spool",
+      "tag": "v26",
+      "verification": [
+        "canonical main: .skein/land-quality.sh (232 tests, 1398 assertions; format/lint/conventions/reflection/identity/release clean)",
+        "GitHub Actions run 31129100103: Quality checks success at feature SHA 9b6dc455e47302744a3e6058ae557d71eee94304",
+        "published v26: MILL_BIN=/Users/ct/dev/projects/skein-src/bin/mill STRAND_BIN=/Users/ct/dev/projects/skein-src/bin/strand bin/verify-release --mode published --repository https://github.com/codethread/agent-harness.spool.git --tag v26 --sha 82f8df466e6caea74a93d994604d94ab6bf78b72 --core-release release/msr04-release.json --kanban-release release/msr05-release.json",
+        "git ls-remote --tags origin refs/tags/v26 refs/tags/v26^{} (peeled v26 = landed canonical main)"
+      ]
+    },
+    "c64re": {
+      "card": "MSR-07",
+      "coordinate": "codethread/devflow",
+      "land-run": "land-c64re-20260806",
+      "landed-main-commit": "7cb75a66e6bf46b6685496cd95ee6e54eb6ca933",
+      "peeled-sha": "7cb75a66e6bf46b6685496cd95ee6e54eb6ca933",
+      "repository": "codethread/devflow.spool",
+      "tag": "v21",
+      "verification": [
+        "canonical main: .skein/land-quality.sh (17 tests, 138 assertions; identity clean; card-authoring equivalence clean; v20 compatibility alarm observed)",
+        "published v21: disposable sibling worktrees at devflow v21 and Millstrand 5790c459e9bb692b5e975f9715df7d5b403feff2; .skein/land-quality.sh passed",
+        "git ls-remote --tags origin refs/tags/v21 refs/tags/v21^{} (peeled v21 = landed canonical main)"
+      ]
+    },
+    "r5hsa": {
+      "card": "MSR-09",
+      "coordinate": "ct.spools/dresser",
+      "core": {
+        "card": "bxwq0",
+        "coordinate": "io.millstrand/millstrand",
+        "ref-kind": "sha",
+        "repository": "codethread/millstrand",
+        "sha": "5790c459e9bb692b5e975f9715df7d5b403feff2"
+      },
+      "land-run": "land-r5hsa-20260807",
+      "landed-main-commit": "673a688b304bd829fa9027b6e9b390e9e89102b2",
+      "peeled-sha": "673a688b304bd829fa9027b6e9b390e9e89102b2",
+      "repository": "codethread/dresser.spool",
+      "tag": "v4",
+      "verification": [
+        "make all",
+        "bin/identity-check",
+        "MILLSTRAND_SOURCE=/Users/ct/dev/projects/millstrand MILL_BIN=/Users/ct/dev/projects/millstrand/bin/mill STRAND_BIN=/Users/ct/dev/projects/millstrand/bin/strand bin/verify-generated-repo --mode pre-tag --source-root \"$PWD\" --core-release release/msr04-release.json",
+        "GitHub Actions Dresser quality at merged SHA 673a688b304bd829fa9027b6e9b390e9e89102b2: run 31145684811 success",
+        "MILLSTRAND_SOURCE=/Users/ct/dev/projects/millstrand MILL_BIN=/Users/ct/dev/projects/millstrand/bin/mill STRAND_BIN=/Users/ct/dev/projects/millstrand/bin/strand bin/verify-generated-repo --mode published --repository https://github.com/codethread/dresser.spool.git --tag v4 --sha 673a688b304bd829fa9027b6e9b390e9e89102b2 --core-release release/msr04-release.json"
+      ]
+    },
+    "6ohul": {
+      "card": "MSR-10",
+      "coordinate": "ct.spools/notebook-spool",
+      "core": {
+        "card": "bxwq0",
+        "coordinate": "io.millstrand/millstrand",
+        "land-run": "land-bxwq0-sha-20260806",
+        "landed-main-commit": "5790c459e9bb692b5e975f9715df7d5b403feff2",
+        "ref-kind": "sha",
+        "repository": "codethread/millstrand",
+        "sha": "5790c459e9bb692b5e975f9715df7d5b403feff2"
+      },
+      "land-run": "land-6ohul-20260807",
+      "landed-main-commit": "ec65ef76b35aa411dbcdd6c9bf4056d878400abc",
+      "peeled-sha": "ec65ef76b35aa411dbcdd6c9bf4056d878400abc",
+      "repository": "codethread/notebook.spool",
+      "roots": {
+        "ct.spools/notebook": "v6",
+        "ct.spools/notebook2": "v6",
+        "ct.spools/review": "v6"
+      },
+      "tag": "v6",
+      "verification": [
+        "env -u IDENTITY_SPOOL MILL_BIN=/Users/ct/dev/projects/skein-src/bin/mill make release-check",
+        "GitHub Actions Notebook quality at feature SHA 3efb8d722d8c7eab998c380c0b35a210b9364357: run 31146255275 success",
+        "GitHub Actions Notebook quality at merged SHA ec65ef76b35aa411dbcdd6c9bf4056d878400abc: run 31146428154 success",
+        "MILLSTRAND_SOURCE=/Users/ct/dev/projects/millstrand MILL_BIN=/Users/ct/dev/projects/millstrand/bin/mill STRAND_BIN=/Users/ct/dev/projects/millstrand/bin/strand bin/verify-release --mode published --repository https://github.com/codethread/notebook.spool.git --tag v6 --sha ec65ef76b35aa411dbcdd6c9bf4056d878400abc --release-record release/msr10-release.json"
+      ]
+    },
+    "yhtv9": {
+      "card": "MSR-11",
+      "coordinate": "avh.spools/standup",
+      "core": {
+        "card": "bxwq0",
+        "coordinate": "io.millstrand/millstrand",
+        "land-run": "land-bxwq0-sha-20260806",
+        "landed-main-commit": "5790c459e9bb692b5e975f9715df7d5b403feff2",
+        "ref-kind": "sha",
+        "repository": "codethread/millstrand",
+        "sha": "5790c459e9bb692b5e975f9715df7d5b403feff2"
+      },
+      "land-run": "land-msr11-20260807",
+      "landed-main-commit": "d5a2ce448cc434f9f4368a95fb5d576be9703c2e",
+      "peeled-sha": "d5a2ce448cc434f9f4368a95fb5d576be9703c2e",
+      "repository": "codethread/standup.spool",
+      "requires": {
+        "ct.spools/notebook": "v6"
+      },
+      "tag": "v3",
+      "verification": [
+        ".skein/land-quality.sh",
+        "MILL_BIN=<built-from-5790c459e9bb692b5e975f9715df7d5b403feff2> bin/verify-release --mode published --repository https://github.com/codethread/standup.spool.git --tag v3 --sha d5a2ce448cc434f9f4368a95fb5d576be9703c2e --release-record release/msr11-release.json",
+        "git ls-remote --tags origin refs/tags/v3 refs/tags/v3^{}"
+      ]
+    },
+    "4ea4v": {
+      "card": "MSR-12",
+      "coordinate": "mira.spools/tidy",
+      "core": {
+        "card": "bxwq0",
+        "coordinate": "io.millstrand/millstrand",
+        "land-run": "land-bxwq0-sha-20260806",
+        "landed-main-commit": "5790c459e9bb692b5e975f9715df7d5b403feff2",
+        "ref-kind": "sha",
+        "repository": "codethread/millstrand",
+        "sha": "5790c459e9bb692b5e975f9715df7d5b403feff2"
+      },
+      "land-run": "land-msr12-20260807",
+      "landed-main-commit": "8e366069225dc6ce9b225cf932de42e5400f2bc6",
+      "peeled-sha": "8e366069225dc6ce9b225cf932de42e5400f2bc6",
+      "repository": "codethread/tidy.spool",
+      "requires": {
+        "ct.spools/review": "v6"
+      },
+      "tag": "v4",
+      "verification": [
+        ".skein/land-quality.sh",
+        "env -u MILL_BIN bin/verify-release --mode published --repository https://github.com/codethread/tidy.spool.git --tag v4 --sha 8e366069225dc6ce9b225cf932de42e5400f2bc6 --release-record release/msr12-release.json",
+        "git ls-remote --tags origin refs/tags/v4 refs/tags/v4^{}"
+      ]
+    }
+  }
+}
